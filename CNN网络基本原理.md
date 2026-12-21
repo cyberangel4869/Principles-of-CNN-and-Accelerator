@@ -1,9 +1,5 @@
 # CNN（卷积神经网络）基本原理与常用公式
 
-> 本文档整理卷积神经网络（Convolutional Neural Network, CNN）的基本原理、常见术语与常用算子/数学公式，公式采用 Markdown + LaTeX 书写，便于在支持数学渲染的 Markdown 阅读器中查看。
-
----
-
 ## 1. 基本原理
 
 ### 1.1 直觉：从“局部”到“全局”
@@ -56,7 +52,7 @@ CNN 处理的数据通常表示为张量：
 - 输出特征图：$(N, C_{out}, H_{out}, W_{out})$；
 - 全连接权重：$(C_{out}, C_{in})$，偏置：$(C_{out},)$。
 
-> 说明：部分文献/框架使用 $(N, H, W, C)$ 的通道在后格式（NHWC），本文公式统一按 NCHW 约定书写。
+说明：部分文献/框架使用 $(N, H, W, C)$ 的通道在后格式（NHWC），本文公式统一按 NCHW 约定书写。
 
 ---
 
@@ -65,12 +61,22 @@ CNN 处理的数据通常表示为张量：
 ### 3.1 二维卷积（2D Convolution）
 
 严格来说，深度学习框架中的“卷积”实现的是**互相关（cross-correlation）**，不翻转卷积核。单通道输入、单输出通道的卷积为：
+> NOTE:卷积核一般为3x3的矩阵，把卷积核盖在输入矩阵上，从左上角开始进行向量乘法(卷积核与被它盖住的部分先展开为1x9的向量再相乘)计算，从左到右从上到下移动卷积核的位置，一次移动一行或一列，并将计算结果放入输出矩阵的对应位置。
 
 $$
 Y[i,j] = \sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1} X[i\cdot S + u - P,\; j\cdot S + v - P]\cdot W[u,v] + b
 $$
 
+```python
+#单次运算
+    i0, j0 = 0, 3
+    patch = X[i0:i0 + 3, j0:j0 + 3].reshape(-1)#行优先展开成一维行向量
+    k_flat = K.reshape(-1)#行优先展开为一维行向量
+    dot = float(np.dot(k_flat, patch))#向量乘法得到一个数
+```
+
 多通道一般形式（含空洞率 $d$、分组数 $g$）：
+> NOTE:多通道即用不同的卷积核与同一个X矩阵卷积，结果放入不同的组内
 
 $$
 Y[o,i,j] = b[o] + \sum_{m=0}^{C_{in}/g-1}\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}
@@ -78,6 +84,46 @@ X[g_o\cdot(C_{in}/g)+m,\; i\cdot S + d\cdot u - P,\; j\cdot S + d\cdot v - P]\cd
 $$
 
 其中 $o$ 为输出通道索引，$g_o=\lfloor o/(C_{out}/g)\rfloor$ 表示所属分组。
+
+**代码实现卷积**
+```python
+def im2col(X, k, stride=1, pad=0):
+    """
+    把输入 X 按 k×k 滑窗展开成列矩阵：
+      X_col 形状为 (k*k, H_out*W_out)，每一列是一个展平的局部感受野。
+
+    利用 NumPy 的 sliding_window_view 先得到所有滑窗，
+    再通过 transpose + reshape 整理成 im2col 矩阵。
+    """
+    X = np.asarray(X, dtype=np.float64)
+    if pad > 0:
+        X = np.pad(X, ((pad, pad), (pad, pad)), mode="constant", constant_values=0.0)
+    #计算输出矩阵的尺寸，向下取整
+    H, W = X.shape
+    H_out = (H - k) // stride + 1
+    W_out = (W - k) // stride + 1
+
+    # 窗口视图形状: (Ho, Wo, k, k)（当 stride=1 时）
+    windows = sliding_window_view(X, (k, k))[::stride, ::stride]
+    # 转置为 (k, k, Ho, Wo)，再展平为 (k*k, Ho*Wo)
+    X_col = windows.transpose(2, 3, 0, 1).reshape(k * k, H_out * W_out)
+    return X_col, H_out, W_out
+
+
+def conv2d_matmul(X, kernel, stride=1, pad=0):
+    """
+    卷积 = 矩阵乘法：Y = W_row · X_col
+    W_row 为展平后的卷积核行向量，形状 (1, k*k)。
+    """
+    kernel = np.asarray(kernel, dtype=np.float64)
+    k = kernel.shape[0]
+    X_col, H_out, W_out = im2col(X, k, stride, pad)
+
+    W_row = kernel.reshape(1, k * k)                  # (1, kk)
+    Y_vec = np.matmul(W_row, X_col)                   # (1, H_out*W_out)
+    Y = Y_vec.reshape(H_out, W_out)
+    return Y, X_col, H_out, W_out
+```
 
 **符号定义**：
 
@@ -109,8 +155,6 @@ $$
 $$
 
 > 1 次 MAC（乘加）通常计为 2 次浮点运算（1 乘 + 1 加）。
-
-**卷积的矩阵化**：通过 **im2col** 将每个滑动窗口展开为列向量，卷积可转化为矩阵乘法 $Y = W \cdot \text{im2col}(X)$，从而调用 GEMM 高效实现；代价是额外的内存占用。
 
 **常见卷积变体**：
 

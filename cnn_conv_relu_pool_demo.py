@@ -188,9 +188,9 @@ def main():
 
     # 打印一个位置的完整计算过程，便于手工核对
     i0, j0 = 0, 3
-    patch = X[i0:i0 + 3, j0:j0 + 3].reshape(-1)
-    k_flat = K.reshape(-1)
-    dot = float(np.dot(k_flat, patch))
+    patch = X[i0:i0 + 3, j0:j0 + 3].reshape(-1)#行优先展开成一维行向量
+    k_flat = K.reshape(-1)#行优先展开为一维行向量
+    dot = float(np.dot(k_flat, patch))#向量乘法
     print(f"示例：输出位置 ({i0},{j0}) 对应输入窗口 X[{i0}:{i0+3}, {j0}:{j0+3}]")
     print("  窗口展平向量 x_patch =", patch.astype(int).tolist())
     print("  卷积核展平向量 k_flat =", k_flat.astype(int).tolist())

@@ -92,14 +92,16 @@ def conv2d_matmul(X, kernel, stride=1, pad=0):
 # ---------------------------------------------------------------------------
 def relu_matmul(Y):
     """
+    将输入矩阵中小于0的元素置0,其余的保持
+    
     ReLU(y) = max(0, y)。
     构造对角矩阵 D = diag(d_1, ..., d_n)，其中 d_i = 1 (y_i > 0) 或 0 (y_i <= 0)，
     则 y_relu = D · y（列向量），即矩阵乘法实现。
     """
     Y = np.asarray(Y, dtype=np.float64)
-    flat = Y.reshape(-1)
-    mask = (flat > 0).astype(np.float64)
-    D = np.diag(mask)                                 # (n, n) 对角掩码矩阵
+    flat = Y.reshape(-1)#展开为行向量
+    mask = (flat > 0).astype(np.float64)#逐一比较得到布尔数组，并转化为浮点数组，得到只含0.0和1.0的行向量
+    D = np.diag(mask)#用向量构造对角线矩阵
     relu_vec = np.matmul(D, flat)                     # (n,)
     return relu_vec.reshape(Y.shape), D, mask
 

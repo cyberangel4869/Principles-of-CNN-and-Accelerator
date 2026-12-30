@@ -115,13 +115,13 @@ $$
 式 (4) 计算 Q_level 中两个相邻 $q$ 值（即 $q_j$ 和 $q_{j+1}$）的平均值，并将其保存到 Q_threshold_value。然后，在第 15 步中，将 $x_{\mathrm{ab}} = [x_{\mathrm{ab},0},\ldots,x_{\mathrm{ab},N-1}]$ 与 Q_threshold_value 的所有值进行比较，并结合 Signs_x $= [s_0,\ldots,s_{N-1}]$ 得到 $W_Q = [y_0,\ldots,y_{N-1}]$，表示为：
 
 $$
-t_{v_j}^{\ast} = \arg\min_j |x_{\mathrm{ab},k} - t_{v_j}|^2, \quad k \in [0,N-1]
+tv_j^{\ast} = \arg\min_j |x_{\mathrm{ab},k} - tv_j|^2, \quad k \in [0,N-1]
 $$
 
 $$
 y_k = \begin{cases}
-(-1)^{s_k} q_j, & \text{if } x_{\mathrm{ab},k} < t_{v_j}^{\ast} \\
-(-1)^{s_k} q_{j+1}, & \text{if } x_{\mathrm{ab},k} > t_{v_j}^{\ast},
+(-1)^{s_k} q_j, & \text{if } x_{\mathrm{ab},k} < tv_j^{\ast} \\
+(-1)^{s_k} q_{j+1}, & \text{if } x_{\mathrm{ab},k} > tv_j^{\ast},
 \end{cases}
 \quad s_k \in (0,1)
 \qquad\text{(5)}
@@ -149,34 +149,32 @@ $$
 
 尽管 LQ-Nets 可以训练高精度的 CNN，但其 $V$ 由 −1 和 1 组成，没有支持比特级稀疏的稀疏空间。BSLQ 通过提取权重符号，将 $V$ 修改为由 0 和 1 组成。这不仅扩展了数据表示范围，使网络在低精度量化时能够获得更高精度，而且提供了较大的稀疏空间，从而高效支持硬件上的比特级稀疏。下一章将分析如何利用该向量实现比特级稀疏，在权重数据中平衡稀疏性与索引。该方法将提高加速器的运行速度。
 
-> **算法 1：比特级稀疏学习量化器（Bit-level Sparsity Learned Quantizer）**
->
-> **参数：** 任意基 $B=[b_0,b_1,\ldots,b_{n-1}]$， $n$ 为指定的量化位宽；滑动平均 m_avg
->
-> **输入：** 原始权重数据 $x=[x_0,x_1,\ldots,x_{N-1}]$
->
-> **输出：** 量化权重 $W_Q$； $W_Q$ 的二进制编码 $V_Q=[V_0^{\ast},V_1^{\ast},\ldots,V_{N-1}^{\ast}]$； $W_Q$ 的符号位 Signs_x
->
-> **过程：**
->
-> 1: 将 $x$ 和 $B$ 转换为绝对值： $x_{\mathrm{ab}}$, $B_{\mathrm{ab}}$
-> 2: 获取 $x$ 的符号：Signs_x
-> 3: **for** $i$ in $2^n$ **do**
-> 4: &emsp; $val = i$
-> 5: &emsp; **for** $j$ in $n$ **do**
-> 6: &emsp;&emsp; $V[j] = val \bmod 2$
-> 7: &emsp;&emsp; $val = val // 2$
-> 8: &emsp; **end for**
-> 9: &emsp; V_set = append($V$)
-> 10: **end for**
-> 11: 由 $B_{\mathrm{ab}}$ 和 V_set 根据式 (3) 计算 Q_level
-> 12: 由 Q_level 根据式 (4) 计算 Q_threshold_value
-> 13: **for** $i$ in $2^n$ **do**
-> 14: &emsp; 比较 Q_threshold_value 与 $x$，根据式 (5) 选择最佳 Q_level 作为 $W_Q$
-> 15: &emsp; 由 Q_level 和 V_set 根据式 (6) 得到 $V_Q$
-> 16: **end for**
-> 17: 由 $V_Q$ 和 $x_{\mathrm{ab}}$ 根据式 (7) 计算 new_basis
-> 18: 根据 m_avg 和 new_basis 更新 $B$
+ **算法 1：比特级稀疏学习量化器（Bit-level Sparsity Learned Quantizer）**
+
+ **参数：** 任意基 $B=[b_0,b_1,\ldots,b_{n-1}]$， $n$ 为指定的量化位宽；滑动平均 m_avg
+ **输入：** 原始权重数据 $x=[x_0,x_1,\ldots,x_{N-1}]$
+ **输出：** 量化权重 $W_Q$； $W_Q$ 的二进制编码 $V_Q=[V_0^{\ast},V_1^{\ast},\ldots,V_{N-1}^{\ast}]$； $W_Q$ 的符号位 Signs_x
+
+ **过程：**
+
+ 1: 将 $x$ 和 $B$ 转换为绝对值： $x_{\mathrm{ab}}$, $B_{\mathrm{ab}}$
+ 2: 获取 $x$ 的符号：Signs_x
+ 3: **for** $i$ in $2^n$ **do**
+ 4: &emsp;$val = i$
+ 5: &emsp; **for** $j$ in $n$ **do**
+ 6: &emsp;&emsp; $V[j] = val \% 2$
+ 7: &emsp;&emsp; $val = val // 2$
+ 8: &emsp; **end for**
+ 9: &emsp; V_set = append($V$)
+ 10: **end for**
+ 11: 由 $B_{\mathrm{ab}}$ 和 V_set 根据式 (3) 计算 Q_level
+ 12: 由 Q_level 根据式 (4) 计算 Q_threshold_value
+ 13: **for** $i$ in $2^n$ **do**
+ 14: &emsp; 比较 Q_threshold_value 与 $x$，根据式 (5) 选择最佳 Q_level 作为 $W_Q$
+ 15: &emsp; 由 Q_level 和 V_set 根据式 (6) 得到 $V_Q$
+ 16: **end for**
+ 17: 由 $V_Q$ 和 $x_{\mathrm{ab}}$ 根据式 (7) 计算 new_basis
+ 18: 根据 m_avg 和 new_basis 更新 $B$
 
 ### 3.2 基于多通道的比特级稀疏方法
 

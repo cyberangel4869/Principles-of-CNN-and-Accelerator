@@ -1,5 +1,5 @@
 $date
-	Thu Dec 31 12:55:11 2026
+	Thu Dec 31 15:24:21 2026
 $end
 $version
 	Icarus Verilog
@@ -8,21 +8,20 @@ $timescale
 	1ps
 $end
 $scope module testbench $end
-$var wire 1 ! ready $end
-$var wire 8 " Valid_B_Index [7:0] $end
-$var wire 4 # Flag [3:0] $end
+$var wire 9 ! Y [8:0] $end
+$var reg 8 " Sign [7:0] $end
+$var reg 8 # Valid_Col [7:0] $end
 $var reg 1 $ clk $end
 $var reg 1 % rst_n $end
-$var integer 32 & i [31:0] $end
-$scope module P $end
+$scope module M $end
+$var wire 8 & Sign [7:0] $end
+$var wire 8 ' Valid_Col [7:0] $end
 $var wire 1 $ clk $end
+$var wire 1 ( en $end
 $var wire 1 % rst_n $end
-$var reg 4 ' Flag [3:0] $end
-$var reg 8 ( Valid_B_Index [7:0] $end
-$var reg 4 ) i [3:0] $end
-$var reg 4 * j [3:0] $end
-$var reg 1 ! ready $end
-$var integer 32 + q [31:0] $end
+$var reg 13 ) L5 [12:0] $end
+$var reg 9 * Y [8:0] $end
+$var integer 32 + i [31:0] $end
 $upscope $end
 $upscope $end
 $enddefinitions $end
@@ -31,96 +30,79 @@ $dumpall
 $end
 #0
 $dumpvars
-b1000 +
+b100 +
 b0 *
 b0 )
-b0 (
-b0 '
-bx &
+z(
+b11111111 '
+b1010101 &
 0%
 0$
-b0 #
-b0 "
-0!
+b11111111 #
+b1010101 "
+b0 !
 $end
 #5
-b1000 +
+b100 +
 1$
 #10
 0$
 #15
-b1000 +
+b100 +
 1$
 #20
 0$
 1%
 #25
-b1 )
+b100 +
 1$
 #30
 0$
 #35
-b1 *
-b10 )
-b1 #
-b1 '
-b10 "
-b10 (
+b100 +
 1$
 #40
 0$
 #45
-b11 )
+b100 +
 1$
 #50
 0$
 #55
-b10 *
-b100 )
-b10 #
-b10 '
-b1010 "
-b1010 (
+b100 +
 1$
 #60
 0$
 #65
-b11 *
-b101 )
-b11 #
-b11 '
-b11010 "
-b11010 (
+b1000000000100 )
+b100 +
 1$
 #70
 0$
 #75
-b110 )
+b100 !
+b100 *
+b100 +
 1$
 #80
 0$
 #85
-b100 *
-b111 )
-b100 #
-b100 '
-b1011010 "
-b1011010 (
+b100 +
 1$
 #90
 0$
 #95
-b1000 )
+b100 +
 1$
 #100
 0$
 #105
-1!
+b100 +
 1$
 #110
 0$
 #115
+b100 +
 1$
 #120
 0$
-b1000 &

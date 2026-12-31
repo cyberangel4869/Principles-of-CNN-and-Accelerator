@@ -1,4 +1,4 @@
-SOURCE = ./modules.v ./tb1.v
+SOURCE = ./modules.v ./tb2.v
 OUT = sim.vvp
 
 all: run

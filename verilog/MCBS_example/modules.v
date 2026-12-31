@@ -45,7 +45,8 @@ module MAC (
     input wire [7:0] A [0:7],
     input wire [7:0] Sign,
     input wire [7:0] Valid_Col,
-    output reg [8:0] Y
+    output reg [7:0] Y,
+    output reg Y_s
 );
     reg [8:0] L1[0:7];
     reg [9:0] L2[0:3];
@@ -62,7 +63,7 @@ module MAC (
                 L2[i] <= 10'd0;
             end
             L3[0]<=11'd0;L3[1]<=11'd0;
-            L4<=12'd0;Y<=9'd0;
+            L4<=12'd0;Y<=8'd0;Y_s<=1'd0;
         end else begin
             //L1-符号恢复并用Valid_Col判断是否需要计算，Sign 0为正，1为负 Sign Restore And Array
             for(i=0;i<8;i++)begin
@@ -79,7 +80,8 @@ module MAC (
             //L4-第三级加法树
             L4 <= L3[0] + L3[1];
             //输出截断
-            Y <= L4[8:0];
+            Y <= L4[8] ? ~L4[7:0]+1'b1 : L4[7:0];
+            Y_s <= L4[8];
         end
     end
     

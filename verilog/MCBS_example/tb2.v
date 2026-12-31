@@ -41,12 +41,12 @@ module testbench ();
         Sign=8'b01010101;
         Valid_Col=8'b11111111;
 
-        
+        $monitor("t=%0t,Y=%b",$time,Y);
+
         rst_n=1'b0;
         #20;
         rst_n=1'b1;
         #100;
-        $display("Y=%d",Y); 
         $finish(1);
     end
 endmodule

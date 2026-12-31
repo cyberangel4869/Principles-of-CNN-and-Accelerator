@@ -48,44 +48,38 @@ module MAC (
     output reg [8:0] Y
 );
     reg [8:0] L1[0:7];
-    reg [9:0] L2[0:7];
-    reg [10:0] L3[0:3];
-    reg [11:0] L4[0:1];
-    reg [12:0] L5;
+    reg [9:0] L2[0:3];
+    reg [10:0] L3[0:1];
+    reg [11:0] L4;
     integer i;
 
     always @(posedge clk or negedge rst_n) begin
         if(!rst_n)begin
             for(i=0;i<8;i++)begin
                 L1[i] <= 9'd0;
+            end
+            for(i=0;i<4;i++)begin
                 L2[i] <= 10'd0;
             end
-            for(i=0;i<4;i++)begin
-                L3[i] <= 11'd0;
-            end
-            L4[0]<=12'd0;L4[1]<=12'd0;
-            L5<=13'd0;Y<=9'd0;
+            L3[0]<=11'd0;L3[1]<=11'd0;
+            L4<=12'd0;Y<=9'd0;
         end else begin
-            //L1-符号恢复，Sign 0为正，1为负 Sign Restore
+            //L1-符号恢复并用Valid_Col判断是否需要计算，Sign 0为正，1为负 Sign Restore And Array
             for(i=0;i<8;i++)begin
-                L1[i] <= Sign[i] ? ~{1'b0,A[i]}+1'b1 : {1'b0,A[i]};
-            end
-            //L2-根据Valid_Col判断是否需要计算 And Array
-            for(i=0;i<8;i++)begin
-                L2[i] <= Valid_Col[i] ? {L1[i][8],L1[i]} : 10'd0;
+                L1[i] <= Valid_Col[i] ? (Sign[i] ? ~{1'b0,A[i]}+1'b1 : {1'b0,A[i]}) : 9'd0;
             end
             //Tree Level Add Tree
-            //L3-第一级加法树
+            //L2-第一级加法树
             for(i=0;i<4;i++)begin
-                L3[i] <= L2[2*i] + L2[2*i+1];
+                L2[i] <= L1[2*i] + L1[2*i+1];
             end
-            //L4-第二级加法树
-            L4[0] <= L3[0] + L3[1];
-            L4[1] <= L3[2] + L3[3];
-            //L5-第三级加法树
-            L5 <= L4[0] + L4[1];
+            //L3-第二级加法树
+            L3[0] <= L2[0] + L2[1];
+            L3[1] <= L2[2] + L2[3];
+            //L4-第三级加法树
+            L4 <= L3[0] + L3[1];
             //输出截断
-            Y <= L5[8:0];
+            Y <= L4[8:0];
         end
     end
     

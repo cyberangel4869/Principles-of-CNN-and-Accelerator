@@ -6,7 +6,6 @@ module testbench ();
     reg [7:0] Valid_Col;
     reg [7:0] Sign;
     wire [8:0] Y;
-    wire Y_s;
 
     MAC M(
         .clk(clk),
@@ -14,8 +13,7 @@ module testbench ();
         .A(A),
         .Sign(Sign),
         .Valid_Col(Valid_Col),
-        .Y(Y),
-        .Y_s(Y_s)
+        .Y(Y)
     );
 
     initial begin
@@ -40,10 +38,10 @@ module testbench ();
         A[6]=8'd7;
         A[7]=8'd8;
 
-        Sign=8'b01010101;
+        Sign=8'b10101010;
         Valid_Col=8'b11111111;
 
-        $monitor("t=%0t,Y=%0d,Y_s=%b",$time,Y,Y_s);
+        $monitor("t=%0t,Y=%0b,%0d",$time,Y[8],Y[7:0]);
 
         rst_n=1'b0;
         #20;

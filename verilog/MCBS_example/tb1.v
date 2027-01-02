@@ -20,8 +20,7 @@ module testbench ();
         .Valid_Col(Valid_Col),
         .Valid_B(Valid_B),
         .Valid_B_Index(Valid_B_Index),
-        .Flag(Flag),
-        .ready(ready)
+        .Flag(Flag)
     );
 
     initial begin
